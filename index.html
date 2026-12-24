@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Little Print Shop</title>
+  </head>
+  <body>
+    <main>
+      <h1>Little Print Shop</h1>
+      <section>
+        <h2>Secondhand Printer</h2>
+        <p id="printer-status" role="status">Waiting for setup</p>
+        <button id="initialize">Initialize printer</button>
+      </section>
+    </main>
+
+    <script>
+      const status = document.querySelector("#printer-status");
+      const initializeButton = document.querySelector("#initialize");
+
+      initializeButton.addEventListener("click", () => {
+        status.textContent = "Ready to print";
+        initializeButton.disabled = true;
+      });
+    </script>
+  </body>
+</html>
