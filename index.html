@@ -4,25 +4,412 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Little Print Shop</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 2rem 1rem;
+        background: #f5ecdf;
+        color: #392d24;
+        font:
+          1rem/1.5 system-ui,
+          sans-serif;
+      }
+
+      main {
+        max-width: 48rem;
+        margin: auto;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: Georgia, serif;
+        margin-top: 0;
+      }
+
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1rem;
+      }
+
+      section,
+      .order-card {
+        padding: 1rem;
+        border: 1px solid #d9c6b4;
+        border-radius: 0.8rem;
+        background: #fffbf5;
+      }
+
+      section {
+        margin-bottom: 1rem;
+      }
+      .order-card {
+        background: #f8eee0;
+      }
+      .order-card[draggable="true"] {
+        cursor: grab;
+      }
+      [hidden] {
+        display: none !important;
+      }
+
+      #order-board {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+        gap: 0.75rem;
+      }
+
+      #printer.drop-ready {
+        outline: 3px dashed #52704a;
+      }
+
+      #printer-status {
+        padding: 0.65rem;
+        border-left: 4px solid #52704a;
+        background: #edf2e8;
+      }
+
+      button,
+      input {
+        font: inherit;
+        padding: 0.55rem 0.75rem;
+      }
+
+      button {
+        margin: 0.2rem 0;
+        border: 0;
+        border-radius: 0.45rem;
+        background: #476044;
+        color: white;
+        cursor: pointer;
+      }
+
+      button:disabled {
+        background: #ede3d8;
+        color: #665c53;
+        cursor: default;
+      }
+
+      :focus-visible {
+        outline: 3px solid #935716;
+        outline-offset: 3px;
+      }
+      label {
+        display: block;
+        margin-bottom: 0.25rem;
+      }
+      input {
+        max-width: 100%;
+        margin-bottom: 1rem;
+      }
+
+      .shop-window {
+        position: relative;
+        width: min(100%, 13rem);
+        height: 8rem;
+        overflow: hidden;
+        border: 7px solid #8e6346;
+        border-radius: 0.8rem;
+        background: linear-gradient(#25374e, #789bb0);
+      }
+
+      .shop-window::after {
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(
+            90deg,
+            transparent 48%,
+            #8e6346 48% 52%,
+            transparent 52%
+          ),
+          linear-gradient(transparent 47%, #8e6346 47% 53%, transparent 53%);
+        content: "";
+      }
+
+      .snow {
+        position: absolute;
+        inset: -80px 0 0;
+        background-image:
+          radial-gradient(circle at 14px 18px, white 1px, transparent 2px),
+          radial-gradient(circle at 48px 60px, white 2px, transparent 3px);
+        background-size: 64px 80px;
+        animation: snowfall 6s linear infinite;
+      }
+
+      @keyframes snowfall {
+        to {
+          transform: translateY(80px);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .snow {
+          animation: none;
+        }
+      }
+    </style>
   </head>
   <body>
     <main>
-      <h1>Little Print Shop</h1>
-      <section>
-        <h2>Secondhand Printer</h2>
-        <p id="printer-status" role="status">Waiting for setup</p>
-        <button id="initialize">Initialize printer</button>
+      <header>
+        <div>
+          <h1>Little Print Shop</h1>
+          <p>
+            Day <strong id="day">1</strong> · ₹<strong id="balance">500</strong>
+            · <strong id="filament">100</strong> g filament
+          </p>
+        </div>
+        <div
+          class="shop-window"
+          role="img"
+          aria-label="Snow falling outside the shop"
+        >
+          <div class="snow"></div>
+        </div>
+      </header>
+
+      <section id="printer" aria-labelledby="printer-title">
+        <h2 id="printer-title">Secondhand Printer</h2>
+        <p id="printer-status" role="status">Waiting for setup.</p>
+        <button id="initialize" type="button">Initialize printer</button>
+        <button id="end-day" type="button">End day</button>
+        <button id="collect" type="button" disabled>Collect payment</button>
+        <button id="buy-filament" type="button">Buy 100 g for ₹120</button>
+      </section>
+
+      <section aria-labelledby="orders-title">
+        <h2 id="orders-title">Order board</h2>
+        <p>
+          Initialize the printer, then drag an order onto it or use its Print
+          button.
+        </p>
+        <label for="order-search">Search orders</label>
+        <input id="order-search" type="search" placeholder="Try dragon" />
+        <p id="no-orders" role="status" hidden>No matching orders.</p>
+        <div id="order-board"></div>
       </section>
     </main>
 
     <script>
-      const status = document.querySelector("#printer-status");
+      const orders = [
+        {
+          id: "keychain",
+          name: "Personalized keychain",
+          grams: 20,
+          days: 1,
+          payout: 80,
+        },
+        {
+          id: "dragon",
+          name: "Flexible dragon",
+          grams: 40,
+          days: 2,
+          payout: 180,
+        },
+        {
+          id: "lithophane",
+          name: "Mini lithophane",
+          grams: 65,
+          days: 3,
+          payout: 320,
+        },
+      ];
+
+      const printer = document.querySelector("#printer");
+      const printerStatus = document.querySelector("#printer-status");
       const initializeButton = document.querySelector("#initialize");
+      const endDayButton = document.querySelector("#end-day");
+      const collectButton = document.querySelector("#collect");
+      const buyFilamentButton = document.querySelector("#buy-filament");
+      const dayDisplay = document.querySelector("#day");
+      const balanceDisplay = document.querySelector("#balance");
+      const filamentDisplay = document.querySelector("#filament");
+      const searchInput = document.querySelector("#order-search");
+      const noOrders = document.querySelector("#no-orders");
+      const orderBoard = document.querySelector("#order-board");
+      const orderDragType = "application/x-little-print-shop-order";
+      const orderCards = [];
+
+      let day = 1;
+      let balance = 500;
+      let filament = 100;
+      let initialized = false;
+      let currentJob = null;
+
+      function canPrint(order) {
+        return initialized && currentJob === null && filament >= order.grams;
+      }
+
+      function updateControls() {
+        dayDisplay.textContent = day;
+        balanceDisplay.textContent = balance;
+        filamentDisplay.textContent = filament;
+        initializeButton.disabled = initialized;
+        collectButton.disabled = currentJob === null || currentJob.daysLeft > 0;
+        buyFilamentButton.disabled = balance < 120;
+
+        for (const { order, card, button } of orderCards) {
+          const ready = canPrint(order);
+          button.disabled = !ready;
+          card.draggable = ready;
+        }
+      }
+
+      function startOrder(order) {
+        if (!canPrint(order)) return;
+
+        filament -= order.grams;
+        currentJob = { order, daysLeft: order.days };
+        printerStatus.textContent = `Printing ${order.name}. Choose End day to advance.`;
+        updateControls();
+      }
+
+      for (const order of orders) {
+        const card = document.createElement("article");
+        card.className = "order-card";
+
+        const name = document.createElement("h3");
+        name.textContent = order.name;
+
+        const details = document.createElement("p");
+        const duration = order.days === 1 ? "1 day" : `${order.days} days`;
+        details.textContent = `${order.grams} g · ${duration} · Pays ₹${order.payout}`;
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = "Print";
+        button.setAttribute("aria-label", `Print ${order.name}`);
+        button.addEventListener("click", () => startOrder(order));
+
+        card.addEventListener("dragstart", (event) => {
+          event.dataTransfer.setData(orderDragType, order.id);
+          event.dataTransfer.effectAllowed = "move";
+        });
+
+        card.addEventListener("dragend", () => {
+          printer.classList.remove("drop-ready");
+        });
+
+        card.append(name, details, button);
+        orderBoard.append(card);
+        orderCards.push({ order, card, button });
+      }
+
+      searchInput.addEventListener("input", () => {
+        const query = searchInput.value.trim().toLowerCase();
+        let anyMatch = false;
+
+        for (const { order, card } of orderCards) {
+          const matches = order.name.toLowerCase().includes(query);
+          card.hidden = !matches;
+          if (matches) anyMatch = true;
+        }
+
+        noOrders.hidden = anyMatch;
+      });
+
+      printer.addEventListener("dragover", (event) => {
+        if (!event.dataTransfer.types.includes(orderDragType)) return;
+
+        event.preventDefault();
+        event.dataTransfer.dropEffect = "move";
+        printer.classList.add("drop-ready");
+      });
+
+      printer.addEventListener("dragleave", (event) => {
+        if (!printer.contains(event.relatedTarget)) {
+          printer.classList.remove("drop-ready");
+        }
+      });
+
+      printer.addEventListener("drop", (event) => {
+        event.preventDefault();
+        printer.classList.remove("drop-ready");
+
+        const orderId = event.dataTransfer.getData(orderDragType);
+        const order = orders.find((item) => item.id === orderId);
+        if (order) startOrder(order);
+      });
 
       initializeButton.addEventListener("click", () => {
-        status.textContent = "Ready to print";
-        initializeButton.disabled = true;
+        initialized = true;
+        printerStatus.textContent = "Ready to print. Pick an order.";
+        updateControls();
       });
+
+      endDayButton.addEventListener("click", () => {
+        day += 1;
+
+        if (currentJob && currentJob.daysLeft > 0) {
+          currentJob.daysLeft -= 1;
+
+          if (currentJob.daysLeft === 0) {
+            printerStatus.textContent = `${currentJob.order.name} is ready for pickup.`;
+          } else {
+            printerStatus.textContent = `${currentJob.order.name} needs one more day.`;
+          }
+        }
+
+        updateControls();
+      });
+
+      collectButton.addEventListener("click", () => {
+        if (currentJob === null || currentJob.daysLeft > 0) return;
+
+        const payout = currentJob.order.payout;
+        balance += payout;
+        currentJob = null;
+        printerStatus.textContent = `Collected ₹${payout}. Ready for the next order.`;
+        updateControls();
+      });
+
+      buyFilamentButton.addEventListener("click", () => {
+        if (balance < 120) return;
+
+        balance -= 120;
+        filament += 100;
+        updateControls();
+      });
+
+      updateControls();
+    </script>
+
+    <style>
+      body,
+      button,
+      .order-card[draggable="true"] {
+        cursor: var(--cookie-cursor, auto);
+      }
+
+      input,
+      textarea {
+        cursor: text;
+      }
+    </style>
+
+    <script>
+      const cookieCanvas = document.createElement("canvas");
+      cookieCanvas.width = 32;
+      cookieCanvas.height = 32;
+
+      const cookieContext = cookieCanvas.getContext("2d");
+      cookieContext.font =
+        "26px 'Segoe UI Emoji', 'Apple Color Emoji', sans-serif";
+      cookieContext.textBaseline = "top";
+      cookieContext.fillText("🍪", 2, 1);
+
+      document.documentElement.style.setProperty(
+        "--cookie-cursor",
+        `url("${cookieCanvas.toDataURL()}") 6 6, auto`,
+      );
     </script>
   </body>
 </html>
