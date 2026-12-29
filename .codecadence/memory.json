@@ -1,0 +1,168 @@
+{
+  "project_summary": "Little Print Shop is a real-time 3D-printing workshop idle/management game built with vanilla HTML/CSS/JS. It uses Three.js for 3D rendering and Web Audio API for sound effects. The architecture is modular: rules.js handles game state/simulation, scene3d.js renders the 3D workshop, audio.js provides sound effects, and app.js is the main controller with a 250ms tick loop. The game features resource management, bay upgrades, crafting chains, mishaps, and offline persistence via localStorage.",
+  "tech_stack": [
+    "CSS",
+    "HTML",
+    "HTML5 Canvas",
+    "JavaScript",
+    "Three.js / WebGL"
+  ],
+  "file_digests": {
+    ".impeccable/hook.cache.json": {
+      "lines": 1,
+      "symbols": []
+    },
+    "app.js": {
+      "lines": 693,
+      "symbols": [
+        "esc",
+        "rs",
+        "toast",
+        "save",
+        "buildSnow",
+        "applyClasses",
+        "renderTopAndDock",
+        "renderGuidanceAndAlerts",
+        "renderPanelContent",
+        "renderOrderCards",
+        "openPanel",
+        "openBayModal"
+      ]
+    },
+    "audio.js": {
+      "lines": 90,
+      "symbols": [
+        "ensureCtx",
+        "tone",
+        "setSettings",
+        "play"
+      ]
+    },
+    "index.html": {
+      "lines": 117,
+      "symbols": []
+    },
+    "README.md": {
+      "lines": 42,
+      "symbols": []
+    },
+    "rules.js": {
+      "lines": 928,
+      "symbols": [
+        "pick",
+        "clamp",
+        "pushLog",
+        "makeBay",
+        "makeOrder",
+        "makeFreshState",
+        "baySpeedMult",
+        "bayClogMult",
+        "globalSpeedMult",
+        "maxPackSlots",
+        "packSpeedMult",
+        "evalMilestones"
+      ]
+    },
+    "scene3d.js": {
+      "lines": 1012,
+      "symbols": [
+        "canWebGL",
+        "woodTex",
+        "pegboardTex",
+        "brickTex",
+        "hazardTex",
+        "nightSkyTex",
+        "makeLcd",
+        "drawLcd",
+        "makePrintObj",
+        "clearGroup",
+        "makeCrate",
+        "makePrinter"
+      ]
+    },
+    "styles.css": {
+      "lines": 405,
+      "symbols": []
+    }
+  },
+  "completed_sessions": [],
+  "learned_notes": [
+    "Save key is 'little_print_shop_rt_v4' with legacy migration from 'little_print_shop_v1'",
+    "vendor/three-kit.js is a 767KB bundled Three.js + OrbitControls + RoundedBoxGeometry - already present, do not modify",
+    "The game uses a 250ms tick interval for real-time simulation",
+    "styles.css uses Bitter + Rubik fonts from Google Fonts, dusk maker-loft theme, responsive 390×844 grid",
+    "Game uses localStorage with key 'little_print_shop_rt_v4' for persistence",
+    "250ms tick loop for real-time simulation",
+    "Three.js bundled in vendor/three-kit.js (767KB)",
+    "Web Audio API for procedural sound effects with volume control",
+    "Offline catch-up capped at 1 hour",
+    "Chai boost: 3 shipped orders = 2x speed for 25 seconds",
+    "The game uses localStorage for persistence under key 'little_print_shop_rt_v4'",
+    "Three.js is bundled in vendor/three-kit.js with OrbitControls and RoundedBoxGeometry",
+    "Audio is optional via a toggle in the header with masterEnabled and effectsVolume settings",
+    "The 250ms tick loop in app.js drives the real-time simulation",
+    "Bay configurations define 3 printers with different build costs and speeds"
+  ],
+  "build_progress": {
+    "reference_root": "C:\\o\\hackclub_residue",
+    "target_root": "C:\\o\\Little Print Shop",
+    "completion_pct": 10.91,
+    "total_source_lines": 3288,
+    "built_equivalent_lines": 358.8,
+    "complete_files": [],
+    "partial_files": [
+      {
+        "rel_path": "README.md",
+        "similarity_pct": 100.0,
+        "source_lines": 42,
+        "target_lines": 42,
+        "is_prefix_continuation": false,
+        "missing_symbols": []
+      },
+      {
+        "rel_path": "index.html",
+        "similarity_pct": 7.0,
+        "source_lines": 117,
+        "target_lines": 416,
+        "is_prefix_continuation": false,
+        "missing_symbols": []
+      },
+      {
+        "rel_path": "styles.css",
+        "similarity_pct": 76.2,
+        "source_lines": 405,
+        "target_lines": 268,
+        "is_prefix_continuation": true,
+        "missing_symbols": []
+      }
+    ],
+    "missing_files": [
+      {
+        "rel_path": ".impeccable/hook.cache.json",
+        "source_lines": 1
+      },
+      {
+        "rel_path": "app.js",
+        "source_lines": 693
+      },
+      {
+        "rel_path": "audio.js",
+        "source_lines": 90
+      },
+      {
+        "rel_path": "rules.js",
+        "source_lines": 928
+      },
+      {
+        "rel_path": "scene3d.js",
+        "source_lines": 1012
+      }
+    ],
+    "extra_target_files": [
+      "orders.js",
+      "style.css"
+    ],
+    "missing_assets": []
+  },
+  "updated_at": 1798568994.7104626
+}

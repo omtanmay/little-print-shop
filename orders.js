@@ -171,3 +171,4 @@ buyFilamentButton.addEventListener("click", () => {
 });
 
 updateControls();
+
